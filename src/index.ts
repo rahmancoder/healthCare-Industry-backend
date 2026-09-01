@@ -1,19 +1,44 @@
-import { createServer } from "node:http";
+import "dotenv/config"
+import express from "express"
+import { connectDatabase, db } from "./prisma/db";
 
-import { listUsers } from "./prisma/users";
 
-const port = Number(process.env.PORT ?? 3000);
+const app = express();
 
-createServer(async (_request, response) => {
-  try {
-    const users = await listUsers();
-    response.writeHead(200, { "content-type": "application/json" });
-    response.end(JSON.stringify({ users }));
-  } catch (error) {
-    console.error("Failed to query users:", error);
-    response.writeHead(500, { "content-type": "application/json" });
-    response.end(JSON.stringify({ error: "Could not query users yet." }));
+app.use(express.json());
+
+app.get("/", (req, res)=>{
+  res.status(200).json({message:"Server is running..."})
+})
+
+app.post("/users", async(req, res, next)=>{
+ try{
+  const user = await db.orm.public.User
+      .select("id", "email", "name")
+      .create({ email: req.body.email, name: req.body.name ?? null });
+ 
+  res.status(201).json(user)
+ }catch(err){
+  console.log(err)
+ }
+})
+
+app.get("/users", async(req, res, next)=>{
+  try{
+    const users = await db.orm.public.User.all()
+    res.status(200).json(users);
+  }catch(err){
+    console.log(err)
   }
-}).listen(port, "0.0.0.0", () => {
-  console.log(`Server running at http://localhost:${port}`);
+})
+
+const port = 3000;
+
+await connectDatabase();
+
+const server = app.listen(port,()=>{
+  console.log(`Server is running on port http://localhost:${port}`)
 });
+
+
+

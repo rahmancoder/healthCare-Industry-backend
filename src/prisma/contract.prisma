@@ -1,21 +1,33 @@
 // use prisma-next
 
+enum Role {
+  User = "user"
+  Admin = "admin"
+}
+
 model User {
-  id        Int      @id @default(autoincrement())
+  id        String      @id @default(uuid())
   email     String   @unique
   username  String?
   name      String?
+  bio       String?
+  role      Role    @default(User)
   posts     Post[]
   createdAt TimestamptzString @default(now())
   updatedAt temporal.updatedAtString()
+
+  @@map("user")
 }
 
 model Post {
-  id        Int      @id @default(autoincrement())
+  id        String     @id @default(uuid())
   title     String
   content   String?
   author    User     @relation(fields: [authorId], references: [id])
-  authorId  Int
+  authorId  String
   createdAt TimestamptzString @default(now())
   updatedAt temporal.updatedAtString()
+
+  @@index([authorId])
+  @@map("post")
 }

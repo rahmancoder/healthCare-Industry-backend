@@ -1,7 +1,14 @@
 #!/usr/bin/env -S node
-import type { Contract as End } from '../../snapshots/1e8412e162dbbe69f4bb3bf8d07f0280ae67eaab15c34dcf201e67468315428d/contract';
-import endContract from '../../snapshots/1e8412e162dbbe69f4bb3bf8d07f0280ae67eaab15c34dcf201e67468315428d/contract.json' with { type: 'json' };
-import { Migration, MigrationCLI, col, fn, primaryKey } from '@prisma/orm-postgres/migration';
+import type { Contract as End } from '../../snapshots/759c48b2e726b9e1d694f6512a28081943df0d9afac18ab5d8f86787e033b958/contract';
+import endContract from '../../snapshots/759c48b2e726b9e1d694f6512a28081943df0d9afac18ab5d8f86787e033b958/contract.json' with { type: 'json' };
+import {
+  Migration,
+  MigrationCLI,
+  checkExpression,
+  col,
+  fn,
+  primaryKey,
+} from '@prisma/orm-postgres/migration';
 
 export default class M extends Migration<never, End> {
   override readonly endContractJson = endContract;
@@ -13,14 +20,14 @@ export default class M extends Migration<never, End> {
         schema: 'public',
         table: 'post',
         columns: [
-          col('authorId', 'int4', { notNull: true, codecRef: { codecId: 'pg/int4@1' } }),
+          col('authorId', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('content', 'text', { codecRef: { codecId: 'pg/text@1' } }),
           col('createdAt', 'timestamptz', {
             notNull: true,
             default: fn('now()'),
             codecRef: { codecId: 'pg/timestamptz-string@1' },
           }),
-          col('id', 'SERIAL', { notNull: true, codecRef: { codecId: 'pg/int4@1' } }),
+          col('id', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('title', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('updatedAt', 'timestamptz', {
             notNull: true,
@@ -39,15 +46,19 @@ export default class M extends Migration<never, End> {
             codecRef: { codecId: 'pg/timestamptz-string@1' },
           }),
           col('email', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
-          col('id', 'SERIAL', { notNull: true, codecRef: { codecId: 'pg/int4@1' } }),
+          col('id', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('name', 'text', { codecRef: { codecId: 'pg/text@1' } }),
+          col('role', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('updatedAt', 'timestamptz', {
             notNull: true,
             codecRef: { codecId: 'pg/timestamptz-string@1' },
           }),
           col('username', 'text', { codecRef: { codecId: 'pg/text@1' } }),
         ],
-        constraints: [primaryKey(['id'])],
+        constraints: [
+          primaryKey(['id']),
+          checkExpression('user_role_check_5b6d1a59', "\"role\" IN ('user', 'admin')"),
+        ],
       }),
       this.addUnique({
         schema: 'public',
